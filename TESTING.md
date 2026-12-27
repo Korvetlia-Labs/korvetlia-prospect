@@ -24,6 +24,12 @@ Testes atuais (`src-tauri/src/tests.rs`, 9 testes):
 - coleta de linhas para exportação de contatos;
 - status padrão de oportunidade.
 
+## Resultados no GitHub Actions
+
+- Workflow **CI** (run 52139501979, commit 9f40edc): `frontend` sucesso; `rust` sucesso (fmt, clippy `-D warnings`, 9 testes, build release); `build-matrix` sucesso em Ubuntu, Windows e macOS.
+- Workflow **Release** (run 52138046156, tag v1.0.0): sucesso em Linux x86_64, Windows x86_64 e macOS arm64, com publicação dos artefatos e checksums na release.
+- Workflow **Mobile builds (prepared)**: disparado via `workflow_dispatch`; depende de runner/SDK Android e Xcode/credenciais Apple; resultado registrado no GitHub Actions.
+
 ## Testes manuais realizados neste ambiente
 - Build release (frontend + Rust + bundles Linux).
 - Execução do binário e criação do SQLite com todas as tabelas (verificado via consulta a `sqlite_master`).
