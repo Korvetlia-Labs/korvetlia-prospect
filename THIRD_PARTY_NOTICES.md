@@ -10,4 +10,3 @@ Dependências principais e licenças (resumo):
 - Apache ECharts — Apache-2.0
 
 Consultar Cargo.lock e package-lock.json para lista completa e versões exatas.
-EOF

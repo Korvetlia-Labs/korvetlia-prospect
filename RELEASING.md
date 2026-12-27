@@ -7,4 +7,3 @@
 5. Workflow `release.yml` compila Linux e anexa artefatos.
 6. Para outros alvos, usar runners apropriados.
 7. Publicar notas de versão com checksums.
-EOF

@@ -7,4 +7,3 @@
 5. Abra PR descrevendo mudanças e atualizando documentação.
 
 Commits devem ser claros e em português ou inglês. Não incluir segredos.
-EOF

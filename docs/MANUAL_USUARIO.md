@@ -36,4 +36,3 @@ Use a barra superior ou a página de pesquisa para buscar por nome, empresa, etc
 
 ## Offline
 O aplicativo funciona integralmente sem internet.
-EOF

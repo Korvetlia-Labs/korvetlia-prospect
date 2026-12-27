@@ -16,4 +16,3 @@
 ### Plataformas
 - Linux x86_64: AppImage, deb, rpm, tar.gz (validado).
 - Demais plataformas preparadas via toolchain Tauri.
-EOF

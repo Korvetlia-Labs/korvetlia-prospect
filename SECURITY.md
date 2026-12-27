@@ -9,4 +9,3 @@
 ## Limitações
 - Sem criptografia do banco por padrão (proteção por senha opcional não implementada nesta versão).
 - Backups em texto/SQLite não criptografados; proteja o diretório de backups.
-EOF

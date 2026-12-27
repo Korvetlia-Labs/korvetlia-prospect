@@ -9,4 +9,3 @@ Dependências de runtime (WebKitGTK 4.1) geralmente já presentes em distribuiç
 
 ## Windows / macOS / Android / iOS
 Artefatos serão publicados quando os builds correspondentes forem validados via CI.
-EOF
