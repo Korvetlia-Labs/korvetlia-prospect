@@ -2,23 +2,36 @@ import { useEffect, useState } from 'react'
 import { api } from '../lib/tauri'
 import { PageHeader, Card, Button, Empty } from '../components/ui'
 import { save } from '@tauri-apps/plugin-dialog'
-import { writeTextFile } from '@tauri-apps/plugin-fs'
+
+const formats = [
+  { label: 'CSV', ext: 'csv', fn: (e: string, p: string) => api.exportCsv(e, p) },
+  { label: 'TSV', ext: 'tsv', fn: (e: string, p: string) => api.exportTsv(e, p) },
+  { label: 'XLSX', ext: 'xlsx', fn: (e: string, p: string) => api.exportXlsx(e, p) },
+  { label: 'ODS', ext: 'ods', fn: (e: string, p: string) => api.exportOds(e, p) },
+  { label: 'JSON', ext: 'json', fn: (e: string, p: string) => api.exportJson(e, p) },
+  { label: 'PDF', ext: 'pdf', fn: (e: string, p: string) => api.exportPdf(e, p) },
+]
 
 export default function Reports() {
   const [stats, setStats] = useState<any>(null)
   useEffect(() => { api.dashboardStats().then(setStats) }, [])
-  const exportEntity = async (entity: string) => {
-    const path = await save({ defaultPath: `${entity}.csv`, filters: [{ name: 'CSV', extensions: ['csv'] }] })
-    if (path) { await api.exportCsv(entity, path as string); alert('Exportado: ' + path) }
+  const exportEntity = async (entity: string, fmt: typeof formats[0]) => {
+    const path = await save({ defaultPath: `${entity}.${fmt.ext}`, filters: [{ name: fmt.label, extensions: [fmt.ext] }] })
+    if (path) { await fmt.fn(entity, path as string); alert('Exportado: ' + path) }
   }
   return (
     <div>
       <PageHeader title="Relatórios e exportação" />
       <Card className="mb-4">
-        <h2 className="font-semibold mb-3">Exportar dados (CSV)</h2>
-        <div className="flex flex-wrap gap-2">
-          {['contacts','companies','leads','opportunities','activities','tasks','products'].map(e => (
-            <Button key={e} variant="secondary" onClick={() => exportEntity(e)}>{e}</Button>
+        <h2 className="font-semibold mb-3">Exportar dados</h2>
+        <div className="space-y-3">
+          {['contacts','companies','leads','opportunities','activities','tasks','products'].map(entity => (
+            <div key={entity} className="flex items-center gap-2 flex-wrap">
+              <span className="w-32 text-sm capitalize">{entity}</span>
+              {formats.map(f => (
+                <Button key={f.label} variant="secondary" onClick={() => exportEntity(entity, f)}>{f.label}</Button>
+              ))}
+            </div>
           ))}
         </div>
       </Card>

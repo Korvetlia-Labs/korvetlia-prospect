@@ -87,6 +87,11 @@ pub fn run() {
             commands::global_search,
             // export/import/backup
             commands::export_csv,
+            commands::export_tsv,
+            commands::export_xlsx,
+            commands::export_ods,
+            commands::export_json,
+            commands::export_pdf,
             commands::import_csv,
             commands::backup_create,
             commands::backup_list,

@@ -1241,3 +1241,154 @@ pub fn settings_set(state: State<DbState>, key: String, value: String) -> Result
         Ok(())
     })
 }
+
+// ---------- Additional exports (TSV, XLSX, ODS, JSON, PDF) ----------
+
+fn gather_rows(conn: &rusqlite::Connection, entity: &str) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
+    let (sql, headers) = match entity {
+        "contacts" => ("SELECT id,full_name,preferred_name,cpf,job_title,company_id,origin,segment,status,notes,created_at FROM contacts", vec!["id","full_name","preferred_name","cpf","job_title","company_id","origin","segment","status","notes","created_at"]),
+        "companies" => ("SELECT id,legal_name,trade_name,cnpj,segment,city,state,status,created_at FROM companies", vec!["id","legal_name","trade_name","cnpj","segment","city","state","status","created_at"]),
+        "leads" => ("SELECT id,title,status,origin,estimated_value,probability,created_at FROM leads", vec!["id","title","status","origin","estimated_value","probability","created_at"]),
+        "opportunities" => ("SELECT id,title,status,estimated_value,probability,weighted_value,open_date,expected_close_date FROM opportunities", vec!["id","title","status","estimated_value","probability","weighted_value","open_date","expected_close_date"]),
+        "activities" => ("SELECT id,type,title,status,scheduled_at,created_at FROM activities", vec!["id","type","title","status","scheduled_at","created_at"]),
+        "tasks" => ("SELECT id,title,priority,status,due_at,created_at FROM tasks", vec!["id","title","priority","status","due_at","created_at"]),
+        "products" => ("SELECT id,name,code,sku,price,currency,is_active FROM products", vec!["id","name","code","sku","price","currency","is_active"]),
+        _ => return Err("unknown entity".to_string()),
+    };
+    let headers: Vec<String> = headers.iter().map(|s| s.to_string()).collect();
+    let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+    let ncols = headers.len();
+    let mut rows = stmt.query([]).map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    while let Some(r) = rows.next().map_err(|e| e.to_string())? {
+        let mut rec = Vec::with_capacity(ncols);
+        for i in 0..ncols {
+            let v: rusqlite::types::Value = r.get(i).map_err(|e| e.to_string())?;
+            let s = match v {
+                rusqlite::types::Value::Null => String::new(),
+                rusqlite::types::Value::Integer(x) => x.to_string(),
+                rusqlite::types::Value::Real(x) => x.to_string(),
+                rusqlite::types::Value::Text(x) => x,
+                rusqlite::types::Value::Blob(_) => String::from("[blob]"),
+            };
+            rec.push(s);
+        }
+        out.push(rec);
+    }
+    Ok((headers, out))
+}
+
+#[tauri::command]
+pub fn export_tsv(state: State<DbState>, entity: String, path: String) -> Result<(), String> {
+    with_conn(&state, |conn| {
+        let (headers, rows) = gather_rows(conn, &entity)?;
+        let mut f = std::fs::File::create(&path).map_err(|e| e.to_string())?;
+        use std::io::Write;
+        writeln!(f, "{}", headers.join("\t")).map_err(|e| e.to_string())?;
+        for r in rows {
+            writeln!(f, "{}", r.join("\t")).map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn export_json(state: State<DbState>, entity: String, path: String) -> Result<(), String> {
+    with_conn(&state, |conn| {
+        let (headers, rows) = gather_rows(conn, &entity)?;
+        let mut arr = Vec::new();
+        for r in rows {
+            let mut obj = serde_json::Map::new();
+            for (i, h) in headers.iter().enumerate() {
+                obj.insert(h.clone(), serde_json::Value::String(r[i].clone()));
+            }
+            arr.push(serde_json::Value::Object(obj));
+        }
+        let json = serde_json::to_string_pretty(&arr).map_err(|e| e.to_string())?;
+        std::fs::write(&path, json).map_err(|e| e.to_string())?;
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn export_xlsx(state: State<DbState>, entity: String, path: String) -> Result<(), String> {
+    with_conn(&state, |conn| {
+        let (headers, rows) = gather_rows(conn, &entity)?;
+        let mut workbook = rust_xlsxwriter::Workbook::new();
+        let worksheet = workbook.add_worksheet();
+        for (i, h) in headers.iter().enumerate() {
+            worksheet.write_string(0, i as u16, h).map_err(|e| e.to_string())?;
+        }
+        for (ri, r) in rows.iter().enumerate() {
+            for (ci, c) in r.iter().enumerate() {
+                worksheet.write_string((ri + 1) as u32, ci as u16, c).map_err(|e| e.to_string())?;
+            }
+        }
+        workbook.save(&path).map_err(|e| e.to_string())?;
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn export_ods(state: State<DbState>, entity: String, path: String) -> Result<(), String> {
+    with_conn(&state, |conn| {
+        let (headers, rows) = gather_rows(conn, &entity)?;
+        // Build minimal ODS (OpenDocument Spreadsheet) as zip
+        use std::io::Write;
+        let file = std::fs::File::create(&path).map_err(|e| e.to_string())?;
+        let mut zip = zip::ZipWriter::new(file);
+        let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+        // mimetype first, stored
+        zip.start_file("mimetype", opts).map_err(|e| e.to_string())?;
+        zip.write_all(b"application/vnd.oasis.opendocument.spreadsheet").map_err(|e| e.to_string())?;
+        // content.xml
+        let mut content = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?><office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"><office:body><office:spreadsheet><table:table table:name=\"Sheet1\">");
+        // header row
+        content.push_str("<table:table-row>");
+        for h in &headers {
+            content.push_str(&format!("<table:table-cell office:value-type=\"string\"><text:p>{}</text:p></table:table-cell>", h));
+        }
+        content.push_str("</table:table-row>");
+        for r in &rows {
+            content.push_str("<table:table-row>");
+            for c in r {
+                content.push_str(&format!("<table:table-cell office:value-type=\"string\"><text:p>{}</text:p></table:table-cell>", c));
+            }
+            content.push_str("</table:table-row>");
+        }
+        content.push_str("</table:table></office:spreadsheet></office:body></office:document-content>");
+        let opts2 = zip::write::SimpleFileOptions::default();
+        zip.start_file("content.xml", opts2).map_err(|e| e.to_string())?;
+        zip.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
+        // manifest
+        let manifest = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><manifest:manifest xmlns:manifest=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"><manifest:file-entry manifest:media-type=\"application/vnd.oasis.opendocument.spreadsheet\" manifest:full-path=\"/\"/><manifest:file-entry manifest:media-type=\"text/xml\" manifest:full-path=\"content.xml\"/></manifest:manifest>";
+        zip.add_directory("META-INF", opts).map_err(|e| e.to_string())?;
+        zip.start_file("META-INF/manifest.xml", opts2).map_err(|e| e.to_string())?;
+        zip.write_all(manifest.as_bytes()).map_err(|e| e.to_string())?;
+        zip.finish().map_err(|e| e.to_string())?;
+        Ok(())
+    })
+}
+
+#[tauri::command]
+pub fn export_pdf(state: State<DbState>, entity: String, path: String) -> Result<(), String> {
+    with_conn(&state, |conn| {
+        let (headers, rows) = gather_rows(conn, &entity)?;
+        use printpdf::*;
+        let (doc, page1, layer1) = PdfDocument::new("Korvetlia Prospect", Mm(210.0), Mm(297.0), "Layer 1");
+        let font = doc.add_builtin_font(BuiltinFont::Helvetica).map_err(|e| e.to_string())?;
+        let layer = doc.get_page(page1).get_layer(layer1);
+        let mut y = 280.0;
+        layer.use_text(format!("Relatório: {}", entity), 14.0, Mm(10.0), Mm(y), &font);
+        y -= 8.0;
+        layer.use_text(headers.join(" | "), 9.0, Mm(10.0), Mm(y), &font);
+        y -= 6.0;
+        for r in rows.iter().take(60) {
+            layer.use_text(r.join(" | "), 8.0, Mm(10.0), Mm(y), &font);
+            y -= 5.0;
+            if y < 20.0 { break; }
+        }
+        doc.save(&mut std::io::BufWriter::new(std::fs::File::create(&path).map_err(|e| e.to_string())?)).map_err(|e| e.to_string())?;
+        Ok(())
+    })
+}

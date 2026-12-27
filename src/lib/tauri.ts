@@ -62,6 +62,11 @@ export const api = {
   globalSearch: (query: string) => invoke<any[]>('global_search', { query }),
   // export/import/backup
   exportCsv: (entity: string, path: string) => invoke<void>('export_csv', { entity, path }),
+  exportTsv: (entity: string, path: string) => invoke<void>('export_tsv', { entity, path }),
+  exportXlsx: (entity: string, path: string) => invoke<void>('export_xlsx', { entity, path }),
+  exportOds: (entity: string, path: string) => invoke<void>('export_ods', { entity, path }),
+  exportJson: (entity: string, path: string) => invoke<void>('export_json', { entity, path }),
+  exportPdf: (entity: string, path: string) => invoke<void>('export_pdf', { entity, path }),
   importCsv: (entity: string, path: string) => invoke<string>('import_csv', { entity, path }),
   backupCreate: (destDir: string) => invoke<string>('backup_create', { destDir }),
   backupList: (destDir: string) => invoke<string[]>('backup_list', { destDir }),
