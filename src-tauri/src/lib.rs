@@ -1,0 +1,100 @@
+mod db;
+mod models;
+mod repos;
+mod commands;
+mod util;
+
+use db::DbState;
+use std::sync::Mutex;
+use tauri::Manager;
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_log::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(DbState {
+            conn: Mutex::new(None),
+        })
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir().expect("app data dir");
+            std::fs::create_dir_all(&data_dir).ok();
+            let db_path = data_dir.join("korvetlia-prospect.db");
+            db::init_db(&app.handle(), &db_path).expect("init db");
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_info,
+            commands::db_status,
+            commands::workspace_ensure,
+            // contacts
+            commands::contacts_list,
+            commands::contacts_get,
+            commands::contacts_create,
+            commands::contacts_update,
+            commands::contacts_delete,
+            commands::contacts_search,
+            // companies
+            commands::companies_list,
+            commands::companies_create,
+            commands::companies_update,
+            commands::companies_delete,
+            // leads
+            commands::leads_list,
+            commands::leads_create,
+            commands::leads_update,
+            commands::leads_delete,
+            // pipelines
+            commands::pipelines_list,
+            commands::pipelines_create,
+            commands::pipelines_update,
+            commands::pipelines_delete,
+            commands::stages_list,
+            commands::stages_create,
+            // opportunities
+            commands::opportunities_list,
+            commands::opportunities_create,
+            commands::opportunities_update,
+            commands::opportunities_move,
+            commands::opportunities_delete,
+            // activities
+            commands::activities_list,
+            commands::activities_create,
+            commands::activities_update,
+            commands::activities_delete,
+            // tasks
+            commands::tasks_list,
+            commands::tasks_create,
+            commands::tasks_update,
+            commands::tasks_delete,
+            // tags
+            commands::tags_list,
+            commands::tags_create,
+            commands::tags_delete,
+            // products
+            commands::products_list,
+            commands::products_create,
+            commands::products_update,
+            commands::products_delete,
+            // proposals
+            commands::proposals_list,
+            commands::proposals_create,
+            // dashboard
+            commands::dashboard_stats,
+            // search
+            commands::global_search,
+            // export/import/backup
+            commands::export_csv,
+            commands::import_csv,
+            commands::backup_create,
+            commands::backup_list,
+            commands::backup_restore,
+            // settings
+            commands::settings_get,
+            commands::settings_set,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

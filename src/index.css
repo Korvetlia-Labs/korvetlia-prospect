@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0B1220;
+  --card: #111A2E;
+  --text: #E6ECF5;
+  --muted: #8792A6;
+  --accent: #0866FF;
+  --cyan: #25D9FF;
+}
+
+.dark {
+  --bg: #07132E;
+  --card: #0E1B3D;
+  --text: #E6ECF5;
+  --muted: #8792A6;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
