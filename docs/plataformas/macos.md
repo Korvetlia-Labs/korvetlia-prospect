@@ -15,4 +15,4 @@ Gera `.app` e `.dmg` em `src-tauri/target/universal-apple-darwin/release/bundle/
 `~/Library/Application Support/com.korvetlia.prospect/korvetlia-prospect.db`.
 
 ## Status
-Workflow preparado (runner `macos-latest`); não executado neste ambiente Linux. Assinatura/notarização dependem de credenciais indisponíveis.
+Compilado em CI (runner `macos-latest`, arm64) e publicado na v1.0.0 como `.dmg`. Não testado em dispositivo macOS; sem assinatura Developer ID/notarização (credenciais indisponíveis). Build Intel x86_64 não gerado.

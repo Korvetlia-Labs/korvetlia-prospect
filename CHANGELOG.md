@@ -16,5 +16,7 @@
 - 9 testes Rust de integridade e regras de dados.
 
 ### Plataformas
-- Linux x86_64: AppImage, DEB, RPM e tar.gz — compilado e validado localmente.
-- Windows, macOS, Android e iOS: preparados em toolchain/workflows; aguardando runners e credenciais (ver PLATFORM_SUPPORT.md).
+- Linux x86_64: AppImage, DEB, RPM e tar.gz — compilado e validado localmente (execução, banco SQLite, testes Rust).
+- Windows x86_64: EXE (NSIS) e MSI — compilados no CI (Release v1.0.0); não testados em dispositivo.
+- macOS arm64: DMG — compilado no CI (Release v1.0.0); não testado em dispositivo; sem assinatura/notarização.
+- Android e iOS: preparados em toolchain/workflow `mobile.yml`; aguardando SDK/runners/credenciais (ver PLATFORM_SUPPORT.md).

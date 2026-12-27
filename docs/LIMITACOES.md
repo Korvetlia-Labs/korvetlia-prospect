@@ -1,6 +1,6 @@
 # Limitações conhecidas da v1.0.0
 
-- Apenas Linux x86_64 foi compilado e executado neste ambiente; demais alvos são preparados via CI.
+- Linux x86_64 foi compilado, executado e validado localmente. Windows x86_64 e macOS arm64 foram compilados no CI e publicados, mas não testados em dispositivo. Android, iOS, Linux ARM64, Windows ARM64 e macOS Intel não têm artefatos nesta release.
 - Sem criptografia de banco e sem senha local.
 - Sem anexos.
 - Sem backup automático agendado (manual + retenção).

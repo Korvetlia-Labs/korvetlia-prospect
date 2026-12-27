@@ -7,7 +7,7 @@
 CRM comercial **offline-first**, nativo, instalável e executável em desktop e mobile (Tauri 2). Gerencia o ciclo comercial completo — contatos, empresas, leads, funis, oportunidades, carteira de clientes, atividades, tarefas, agenda, produtos, propostas, etiquetas, campos personalizados, relatórios e exportação/importação de dados — sem internet, sem servidor, sem conta e sem assinatura.
 
 - Licença: **MIT** (ver `LICENSE`)
-- Versão: **1.0.0**
+- Versão: **1.0.0** — artefatos publicados: Linux x86_64 (AppImage, DEB, RPM, tar.gz — validado), Windows x86_64 (EXE, MSI — compilado em CI), macOS arm64 (DMG — compilado em CI). Ver [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md).
 - Website: https://korvetlia-labs.github.io/korvetlia-prospect-website/
 - Release: https://github.com/Korvetlia-Labs/korvetlia-prospect/releases/tag/v1.0.0
 
