@@ -1,17 +1,20 @@
-use rusqlite::{params, Connection};
-use tauri::Manager;
+use rusqlite::{Connection, params};
 use std::path::Path;
 use std::sync::Mutex;
 use tauri::AppHandle;
+use tauri::Manager;
 
 pub struct DbState {
     pub conn: Mutex<Option<Connection>>,
+    pub db_path: Mutex<Option<std::path::PathBuf>>,
 }
 
 pub fn init_db(app: &AppHandle, db_path: &Path) -> Result<(), String> {
     let conn = Connection::open(db_path).map_err(|e| e.to_string())?;
-    conn.execute_batch("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;")
-        .map_err(|e| e.to_string())?;
+    conn.execute_batch(
+        "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;",
+    )
+    .map_err(|e| e.to_string())?;
     // run migrations
     let sql = include_str!("../migrations/0001_initial.sql");
     conn.execute_batch(sql).map_err(|e| e.to_string())?;
@@ -30,6 +33,7 @@ pub fn init_db(app: &AppHandle, db_path: &Path) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     let state = app.state::<DbState>();
     *state.conn.lock().unwrap() = Some(conn);
+    *state.db_path.lock().unwrap() = Some(db_path.to_path_buf());
     Ok(())
 }
 
@@ -38,7 +42,9 @@ where
     F: FnOnce(&Connection) -> Result<T, String>,
 {
     let guard = state.conn.lock().map_err(|e| e.to_string())?;
-    let conn = guard.as_ref().ok_or_else(|| "db not initialized".to_string())?;
+    let conn = guard
+        .as_ref()
+        .ok_or_else(|| "db not initialized".to_string())?;
     f(conn)
 }
 
@@ -47,6 +53,8 @@ where
     F: FnOnce(&mut Connection) -> Result<T, String>,
 {
     let mut guard = state.conn.lock().map_err(|e| e.to_string())?;
-    let conn = guard.as_mut().ok_or_else(|| "db not initialized".to_string())?;
+    let conn = guard
+        .as_mut()
+        .ok_or_else(|| "db not initialized".to_string())?;
     f(conn)
 }

@@ -1,7 +1,9 @@
+mod commands;
 mod db;
 mod models;
 mod repos;
-mod commands;
+#[cfg(test)]
+mod tests;
 mod util;
 
 use db::DbState;
@@ -17,12 +19,13 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(DbState {
             conn: Mutex::new(None),
+            db_path: Mutex::new(None),
         })
         .setup(|app| {
             let data_dir = app.path().app_data_dir().expect("app data dir");
             std::fs::create_dir_all(&data_dir).ok();
             let db_path = data_dir.join("korvetlia-prospect.db");
-            db::init_db(&app.handle(), &db_path).expect("init db");
+            db::init_db(app.handle(), &db_path).expect("init db");
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +102,27 @@ pub fn run() {
             // settings
             commands::settings_get,
             commands::settings_set,
+            commands::advanced::pipeline_ensure_default,
+            commands::advanced::stages_update,
+            commands::advanced::stages_delete,
+            commands::advanced::contacts_duplicates,
+            commands::advanced::custom_fields_list,
+            commands::advanced::custom_fields_create,
+            commands::advanced::custom_fields_delete,
+            commands::advanced::custom_field_values_get,
+            commands::advanced::custom_field_values_set,
+            commands::advanced::entity_tags_list,
+            commands::advanced::entity_tags_set,
+            commands::advanced::timeline,
+            commands::advanced::report_query,
+            commands::advanced::export_csv_opts,
+            commands::advanced::import_preview,
+            commands::advanced::import_data,
+            commands::advanced::export_workspace,
+            commands::advanced::backup_default_dir,
+            commands::advanced::backup_restore_current,
+            commands::advanced::db_integrity_check,
+            commands::advanced::backup_prune,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -10,5 +10,5 @@ pub fn now() -> String {
 }
 
 pub fn opt_str(v: Option<String>) -> Option<String> {
-    v.map(|s| if s.trim().is_empty() { None } else { Some(s) }).flatten()
+    v.filter(|s| !s.trim().is_empty())
 }
