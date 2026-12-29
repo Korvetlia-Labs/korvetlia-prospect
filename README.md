@@ -69,7 +69,7 @@ cd src-tauri && cargo test && cargo clippy
 
 Este projeto é distribuído sob a licença MIT. Consulte o arquivo `LICENSE`.
 
-### ☕ Apoie meus projetos
+## ☕ Apoie meus projetos
 
 Gostou do meu trabalho? Sua contribuição ajuda a manter e desenvolver softwares, aplicativos, ferramentas digitais e projetos open source.
 
